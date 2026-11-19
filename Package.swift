@@ -1,57 +1,40 @@
-// swift-tools-version:5.0
+// swift-tools-version:5.9
 
 import PackageDescription
-
-extension Target {
-
-  static func astrolabe() -> Target {
-    #if os(tvOS)
-      return .target(name: "Astrolabe", 
-                     dependencies: ["RxSwift", "RxCocoa"], 
-                     path: "./Sources",
-                     exclude: [
-                      "./Sources/Core/CollectionViewReusedPagerSource.swift",
-                      "./Sources/Core/CollectionViewPagerSource.swift",                      
-                      "./Sources/Core/ReusedPagerCollectionViewCell.swift",
-                      "./Sources/Core/PagerCollectionViewCell.swift"
-                     ],
-                     linkerSettings: [
-                      .linkedFramework("UIKit", .when(platforms: [.iOS, .tvOS])),
-                     ])
-    #else
-      return .target(name: "Astrolabe",
-                     dependencies: ["RxSwift", "RxCocoa"],
-                     path: "./Sources",
-                     linkerSettings: [
-                      .linkedFramework("UIKit", .when(platforms: [.iOS, .tvOS])),
-                     ])
-    #endif
-  }
-}
 
 let package = Package(
     name: "Astrolabe",
     platforms: [
-      .iOS(.v9), .tvOS(.v9)
+      .iOS(.v15), .tvOS(.v15)
     ],
     products: [
       .library(name: "Astrolabe", targets: ["Astrolabe"])
     ],
     dependencies: [
-      .package(url: "https://github.com/ReactiveX/RxSwift.git", .upToNextMajor(from: "6.0.0")),
-      .package(url: "https://github.com/Quick/Nimble.git", .branch("main")),
-      .package(url: "https://github.com/Quick/Quick.git", .branch("main"))
+      .package(url: "https://github.com/ReactiveX/RxSwift.git", .upToNextMajor(from: "6.9.0")),
+      .package(url: "https://github.com/Quick/Nimble.git", from: "13.0.0"),
+      .package(url: "https://github.com/Quick/Quick.git", from: "7.0.0")
     ],
     targets: [
+      .target(
+        name: "Astrolabe",
+        dependencies: [
+          .product(name: "RxSwift", package: "RxSwift"),
+          .product(name: "RxCocoa", package: "RxSwift")
+        ],
+        path: "./Sources",
+        linkerSettings: [
+          .linkedFramework("UIKit", .when(platforms: [.iOS, .tvOS])),
+        ]
+      ),
       .testTarget(
         name: "AstrolabeTests",
         dependencies: [
           "Astrolabe",
-          "Nimble",
-          "Quick"
+          .product(name: "Nimble", package: "Nimble"),
+          .product(name: "Quick", package: "Quick")
         ]
-      ),
-      Target.astrolabe()
+      )
     ],
     swiftLanguageVersions: [.v5]
 )
